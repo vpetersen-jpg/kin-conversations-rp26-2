@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Kin Conversations</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F2EC;
+    --surface: #FFFFFF;
+    --surface2: #EEEAE1;
+    --border: #D8D2C4;
+    --text: #1A1814;
+    --text-muted: #7A756A;
+    --accent: #2E5F3E;
+    --accent-light: #E8F0EA;
+    --accent2: #8B4A1C;
+    --selected-bg: #2E5F3E;
+    --selected-text: #FFFFFF;
+    --danger: #C0392B;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* SCREENS */
+  .screen { display: none; min-height: 100vh; flex-direction: column; }
+  .screen.active { display: flex; }
+
+  /* ── SCREEN 1: SETTINGS ── */
+  #screen-settings {
+    padding: 40px 24px 32px;
+    align-items: stretch;
+    gap: 0;
+  }
+  .settings-header { margin-bottom: 32px; }
+  .settings-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    line-height: 1.15;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .settings-header p { color: var(--text-muted); font-size: 14px; }
+  .settings-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 8px; }
+  .settings-section { margin-bottom: 24px; }
+  .webhook-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .webhook-input:focus { border-color: var(--accent); }
+  .webhook-hint { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
+  .webhook-hint code { background: var(--surface2); padding: 1px 5px; border-radius: 4px; font-size: 11px; }
+  .btn-primary {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: auto;
+    transition: opacity 0.15s, transform 0.1s;
+    letter-spacing: 0.01em;
+  }
+  .btn-primary:active { opacity: 0.85; transform: scale(0.99); }
+  .script-box {
+    background: #1A1814;
+    color: #A8D8B0;
+    border-radius: var(--radius);
+    padding: 14px;
+    font-size: 11px;
+    line-height: 1.6;
+    font-family: 'Courier New', monospace;
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin-top: 8px;
+    position: relative;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .copy-btn:active { background: rgba(255,255,255,0.2); }
+  .collapsible-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    cursor: pointer;
+    user-select: none;
+  }
+  .collapsible-header span { font-size: 13px; font-weight: 600; color: var(--accent); }
+  .collapsible-header .arrow { font-size: 12px; color: var(--text-muted); transition: transform 0.2s; }
+  .collapsible-header.open .arrow { transform: rotate(180deg); }
+  .collapsible-body { display: none; padding-bottom: 8px; }
+  .collapsible-body.open { display: block; }
+  .divider { height: 1px; background: var(--border); margin: 4px 0 16px; }
+
+  /* ── SCREEN 2: STUDENT SELECT ── */
+  #screen-student { background: var(--bg); }
+  .top-bar {
+    background: var(--surface);
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .top-bar h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .search-wrap { position: relative; }
+  .search-input {
+    width: 100%;
+    padding: 10px 14px 10px 36px;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    background: var(--surface2);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-input:focus { border-color: var(--accent); background: var(--surface); }
+  .search-icon {
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 15px;
+    pointer-events: none;
+  }
+  .school-tabs {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .school-tab {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .school-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .student-list { padding: 12px 16px; overflow-y: auto; flex: 1; }
+  .student-group-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 12px 4px 6px;
+  }
+  .student-item {
+    display: flex;
+    align-items: center;
+    padding: 13px 14px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    margin-bottom: 6px;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.15s;
+    gap: 12px;
+  }
+  .student-item:active { background: var(--accent-light); }
+  .student-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--accent-light);
+    color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .student-avatar.churchie { background: #FDF0E6; color: var(--accent2); }
+  .student-name { font-weight: 500; font-size: 15px; flex: 1; }
+  .student-school-badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+  .student-school-badge.churchie { background: #FDF0E6; color: var(--accent2); }
+  .done-badge {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 600;
+    display: flex; align-items: center; gap: 3px;
+  }
+  .done-badge::before { content: '✓'; }
+  .no-results { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 14px; }
+
+  /* ── SCREEN 3: CAPABILITIES ── */
+  #screen-capabilities { background: var(--bg); }
+  .cap-header {
+    background: var(--surface);
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .cap-header-top {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+  }
+  .back-btn {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .back-btn:active { background: var(--border); }
+  .cap-header-title { flex: 1; }
+  .cap-header-title h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .cap-header-title .school-tag {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .count-pill {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    min-width: 44px;
+    text-align: center;
+    transition: background 0.2s;
+  }
+  .count-pill.maxed { background: var(--danger); }
+  .count-pill.complete { background: var(--accent); }
+  .count-label { font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 2px; }
+
+  .btn-csv {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+  }
+  .btn-csv:active { opacity: 0.8; }
+
+  .progress-track {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  .cap-body { padding: 12px 16px 120px; overflow-y: auto; flex: 1; }
+
+  .component-section { margin-bottom: 20px; }
+  .component-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 4px 2px 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .component-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .cap-item {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 13px 14px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    user-select: none;
+  }
+  .cap-item:active { transform: scale(0.98); }
+  .cap-item.selected {
+    background: var(--selected-bg);
+    border-color: var(--selected-bg);
+    color: var(--selected-text);
+  }
+  .cap-item.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .cap-item.disabled:active { transform: none; }
+  .cap-check {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.15s;
+    font-size: 12px;
+  }
+  .cap-item.selected .cap-check {
+    background: rgba(255,255,255,0.25);
+    border-color: rgba(255,255,255,0.5);
+    color: #fff;
+  }
+  .cap-text { font-size: 14px; line-height: 1.45; }
+
+  /* Submit bar */
+  .submit-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px 24px;
+    z-index: 20;
+    transform: translateY(100%);
+    transition: transform 0.25s ease;
+  }
+  .submit-bar.visible { transform: translateY(0); }
+  .selected-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+    min-height: 28px;
+  }
+  .chip {
+    background: var(--accent-light);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    max-width: 160px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .btn-submit {
+    width: 100%;
+    padding: 15px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    letter-spacing: 0.01em;
+  }
+  .btn-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-submit:not(:disabled):active { opacity: 0.85; transform: scale(0.99); }
+
+  /* ── SCREEN 4: SUCCESS ── */
+  #screen-success {
+    align-items: center;
+    justify-content: center;
+    padding: 40px 28px;
+    text-align: center;
+    background: var(--bg);
+  }
+  .success-icon {
+    width: 80px; height: 80px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 24px;
+    animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes pop {
+    0% { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .success-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .success-sub { color: var(--text-muted); font-size: 14px; margin-bottom: 28px; }
+  .success-caps {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 16px;
+    width: 100%;
+    margin-bottom: 28px;
+    text-align: left;
+  }
+  .success-caps-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 10px; }
+  .success-cap-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--surface2);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .success-cap-item:last-child { border-bottom: none; }
+  .success-cap-item::before { content: '✓'; color: var(--accent); font-weight: 700; flex-shrink: 0; }
+  .btn-next {
+    width: 100%;
+    padding: 15px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-next:active { opacity: 0.85; transform: scale(0.99); }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-muted);
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 8px;
+  }
+
+  /* Error toast */
+  .toast {
+    position: fixed;
+    bottom: 100px; left: 16px; right: 16px;
+    background: var(--danger);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 14px;
+    z-index: 100;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.25s ease;
+    text-align: center;
+  }
+  .toast.visible { transform: translateY(0); opacity: 1; }
+
+  /* Spinner */
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2.5px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1: Settings / Setup -->
+<div id="screen-settings" class="screen active">
+  <div class="settings-header">
+    <h1>Kin<br>Conversations</h1>
+    <p>Vision Valley — Staff Recording Tool</p>
+  </div>
+
+  <div class="settings-section">
+    <p style="font-size:14px; color:var(--text-muted); line-height:1.6;">Record top 5 capabilities for each student during their Kin Conversation. Results are sent live to your Google Sheet.</p>
+  </div>
+
+  <div class="settings-section">
+    <div class="settings-label">Google Apps Script Web App URL</div>
+    <input type="url" class="webhook-input" id="webhook-url" placeholder="https://script.google.com/macros/s/..." />
+    <p class="webhook-hint">Paste your Web App URL here. Staff won't need to do this — you'll share a link with the URL pre-filled.</p>
+  </div>
+
+  <button class="btn-primary" onclick="startApp()" style="margin-top:16px;">Start Recording →</button>
+</div>
+
+<!-- SCREEN 2: Student Select -->
+<div id="screen-student" class="screen">
+  <div class="top-bar">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <h2 style="margin-bottom:0;">Select Student</h2>
+      <button class="btn-csv" id="btn-csv" onclick="downloadCSV()" style="display:none;">⬇ Download CSV</button>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="search" class="search-input" id="search-input" placeholder="Search by name..." oninput="filterStudents()" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="school-tabs">
+      <button class="school-tab active" onclick="filterSchool('all', this)">All</button>
+      <button class="school-tab" onclick="filterSchool('Pymble', this)">Pymble</button>
+      <button class="school-tab" onclick="filterSchool('Churchie', this)">Churchie</button>
+    </div>
+  </div>
+  <div class="student-list" id="student-list"></div>
+</div>
+
+<!-- SCREEN 3: Capabilities -->
+<div id="screen-capabilities" class="screen">
+  <div class="cap-header">
+    <div class="cap-header-top">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <div class="cap-header-title">
+        <h2 id="cap-student-name">Student Name</h2>
+        <div class="school-tag" id="cap-school-tag"></div>
+      </div>
+      <div>
+        <div class="count-pill" id="count-pill">0/5</div>
+        <div class="count-label">selected</div>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="cap-body" id="cap-body"></div>
+
+  <div class="submit-bar" id="submit-bar">
+    <div class="selected-chips" id="selected-chips"></div>
+    <button class="btn-submit" id="btn-submit" disabled onclick="submitCapabilities()">Submit — select 5 capabilities</button>
+  </div>
+</div>
+
+<!-- SCREEN 4: Success -->
+<div id="screen-success" class="screen">
+  <div class="success-icon">✓</div>
+  <div class="success-name" id="success-name"></div>
+  <div class="success-sub" id="success-sub">Top 5 capabilities recorded</div>
+  <div class="success-caps" id="success-caps"></div>
+  <button class="btn-next" onclick="nextStudent()">Next Student →</button>
+  <button class="btn-secondary" onclick="showSettings()">⚙ Settings</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+
+const STUDENTS = [
+  {surname:"ALEXANDER",first:"Stavros",school:"Churchie"},
+  {surname:"ASHTON",first:"Peyton",school:"Pymble"},
+  {surname:"AZAR",first:"Ruby",school:"Pymble"},
+  {surname:"BARRY",first:"Emiliana",school:"Pymble"},
+  {surname:"BLAIKLOCK",first:"Amelia",school:"Pymble"},
+  {surname:"BURGER",first:"Oscar",school:"Churchie"},
+  {surname:"BURNS",first:"Angus",school:"Churchie"},
+  {surname:"BUYS",first:"Louis",school:"Churchie"},
+  {surname:"CALLIE",first:"Jake",school:"Churchie"},
+  {surname:"CHANDLER",first:"Oscar",school:"Churchie"},
+  {surname:"CHAPPEL-DUVNJAK",first:"Aston",school:"Churchie"},
+  {surname:"CHEN",first:"Fiona",school:"Pymble"},
+  {surname:"CLARK",first:"William",school:"Churchie"},
+  {surname:"CULLINANE",first:"Edith",school:"Pymble"},
+  {surname:"CURTIN",first:"Cordelia",school:"Pymble"},
+  {surname:"DAVIDSON",first:"Rylan",school:"Churchie"},
+  {surname:"DIRCKZE",first:"Thomas",school:"Churchie"},
+  {surname:"DONG",first:"Ella",school:"Pymble"},
+  {surname:"DUAN",first:"Chelsea",school:"Pymble"},
+  {surname:"EGERTON",first:"Oliver",school:"Churchie"},
+  {surname:"EVANS",first:"Indie",school:"Churchie"},
+  {surname:"FARR",first:"Milly",school:"Pymble"},
+  {surname:"FENTON",first:"Oriana",school:"Pymble"},
+  {surname:"FUNG",first:"Chung Yan (Shannon)",school:"Pymble"},
+  {surname:"FUSCA",first:"Preston",school:"Churchie"},
+  {surname:"GAVAGNA",first:"Eloise",school:"Pymble"},
+  {surname:"GORDON",first:"Olivia",school:"Pymble"},
+  {surname:"GRACE",first:"Eddie",school:"Churchie"},
+  {surname:"GUO",first:"Sophia",school:"Pymble"},
+  {surname:"HARDIMAN",first:"Molly",school:"Pymble"},
+  {surname:"HOANG",first:"Arabella",school:"Pymble"},
+  {surname:"HOCHEN",first:"Hayden",school:"Churchie"},
+  {surname:"HOONG",first:"Mathew",school:"Churchie"},
+  {surname:"HU",first:"Danielle",school:"Pymble"},
+  {surname:"HUTCHERSON",first:"Noah",school:"Churchie"},
+  {surname:"JACOBS",first:"Dionne",school:"Pymble"},
+  {surname:"JACOBS",first:"Grace",school:"Pymble"},
+  {surname:"JAMES-TAYLOR",first:"Zeta",school:"Pymble"},
+  {surname:"JIANG",first:"Angelina",school:"Pymble"},
+  {surname:"JIANG",first:"Selina",school:"Pymble"},
+  {surname:"KHARBANDA",first:"Alina",school:"Pymble"},
+  {surname:"KIENZLE",first:"Cooper",school:"Churchie"},
+  {surname:"KIM",first:"Gawon (Kayla)",school:"Pymble"},
+  {surname:"KURNIAWAN",first:"Jennifer",school:"Pymble"},
+  {surname:"LAM",first:"Mia",school:"Pymble"},
+  {surname:"LAMBERT-JOHN",first:"Ralph",school:"Churchie"},
+  {surname:"LAU",first:"Ariel",school:"Pymble"},
+  {surname:"LEAHY",first:"Daysie",school:"Pymble"},
+  {surname:"LEAHY",first:"Lachie",school:"Churchie"},
+  {surname:"LEE",first:"James",school:"Churchie"},
+  {surname:"LEUNG",first:"Sze Ching Jessie",school:"Pymble"},
+  {surname:"LEWIS",first:"Amber",school:"Pymble"},
+  {surname:"LIANG",first:"Zachary",school:"Churchie"},
+  {surname:"LIN",first:"Rachel",school:"Pymble"},
+  {surname:"LIU",first:"Yanxin (Lucy)",school:"Pymble"},
+  {surname:"LOADSMAN",first:"William",school:"Churchie"},
+  {surname:"LUTSCHENKOW",first:"Lily",school:"Pymble"},
+  {surname:"MACCHERON",first:"Henry",school:"Churchie"},
+  {surname:"MAKAN",first:"Summer",school:"Pymble"},
+  {surname:"MAO",first:"Yun Qi (Jade)",school:"Pymble"},
+  {surname:"MCINTOSH",first:"Connor",school:"Churchie"},
+  {surname:"MCMAHON",first:"Nadia",school:"Pymble"},
+  {surname:"MITCHELL",first:"Skye",school:"Pymble"},
+  {surname:"NAIDOO",first:"Thazin",school:"Pymble"},
+  {surname:"NG",first:"Arianna",school:"Pymble"},
+  {surname:"NG",first:"Athena",school:"Pymble"},
+  {surname:"NGO",first:"Ella",school:"Pymble"},
+  {surname:"NIEMANN",first:"James",school:"Churchie"},
+  {surname:"O'KEEFFE",first:"James",school:"Churchie"},
+  {surname:"OLDFIELD",first:"Lillie",school:"Pymble"},
+  {surname:"OUYANG",first:"Emma",school:"Pymble"},
+  {surname:"PARRY-OKEDEN",first:"Quinn",school:"Pymble"},
+  {surname:"QUARMBY",first:"Amelia",school:"Pymble"},
+  {surname:"QUINTANA",first:"Annalise",school:"Pymble"},
+  {surname:"QUIRK",first:"Ted",school:"Churchie"},
+  {surname:"RINGHOLT",first:"Xavier",school:"Churchie"},
+  {surname:"ROLPH",first:"Annabelle",school:"Pymble"},
+  {surname:"ROUT",first:"Abby",school:"Pymble"},
+  {surname:"SADLER",first:"Charlotte",school:"Pymble"},
+  {surname:"SAMURA",first:"Takamasa",school:"Churchie"},
+  {surname:"SCOTT",first:"Phoebe",school:"Pymble"},
+  {surname:"SEARLE",first:"Ollie",school:"Churchie"},
+  {surname:"SEMOS",first:"Tom",school:"Churchie"},
+  {surname:"SHIH",first:"Lyann",school:"Pymble"},
+  {surname:"SLATER",first:"Charlie",school:"Pymble"},
+  {surname:"SPENCE",first:"Logan",school:"Churchie"},
+  {surname:"TAO",first:"Lana",school:"Pymble"},
+  {surname:"TAYLOR",first:"Ben",school:"Churchie"},
+  {surname:"TEYS",first:"Carter",school:"Churchie"},
+  {surname:"THOMAS",first:"Ruby",school:"Pymble"},
+  {surname:"TITLEY",first:"Marley",school:"Pymble"},
+  {surname:"TSUI",first:"Xin Hei (Natalie)",school:"Pymble"},
+  {surname:"TWEEDIE",first:"Isaac",school:"Churchie"},
+  {surname:"WANG",first:"Thalia",school:"Pymble"},
+  {surname:"WANG",first:"Natalie",school:"Pymble"},
+  {surname:"WATTS",first:"Anabelle",school:"Pymble"},
+  {surname:"WOODBRIDGE",first:"Lucy",school:"Pymble"},
+  {surname:"WU",first:"Athena",school:"Pymble"},
+  {surname:"WYLDHILL",first:"Audrey",school:"Pymble"},
+  {surname:"XIA",first:"Sharon",school:"Pymble"},
+  {surname:"XING",first:"Jihang (Penny)",school:"Pymble"},
+  {surname:"XU",first:"Bella",school:"Pymble"},
+  {surname:"YANG",first:"Mikayla",school:"Pymble"},
+  {surname:"YOU",first:"Meii",school:"Pymble"},
+  {surname:"YU",first:"Elsa (Chenxuan)",school:"Pymble"},
+  {surname:"YUNG",first:"Zi Yi (Chelsea)",school:"Pymble"},
+  {surname:"ZHANG",first:"Aiqing (Sophia)",school:"Pymble"},
+  {surname:"ZHAO",first:"Annabel",school:"Pymble"},
+  {surname:"ZHAO",first:"Hanxi (Hannah)",school:"Pymble"},
+  {surname:"ZHOU",first:"Ziming (Candice)",school:"Pymble"},
+  {surname:"ZHOU",first:"Rebecca",school:"Pymble"},
+];
+
+const COMPONENTS = [
+  {
+    name: "Self-Awareness",
+    color: "#2E5F3E",
+    caps: [
+      "Demonstrates growing self-awareness, articulating thoughts and feelings with honesty.",
+      "Recognises personal strengths and areas for growth throughout the program.",
+      "Shows integrity, consistently doing the right thing even when not being observed.",
+      "Displays curiosity and eagerness to learn, asking thoughtful questions and exploring ideas.",
+      "Develops a sense of purpose by thinking deeply about goals and future aspirations.",
+    ]
+  },
+  {
+    name: "Self-Management",
+    color: "#1A5276",
+    caps: [
+      "Demonstrates emotional regulation when faced with stress, conflict or challenge.",
+      "Uses healthy strategies to stay calm and focused during lessons, expeditions, or lodge time.",
+      "Shows self-discipline, staying organised with equipment, responsibilities and routines.",
+      "Demonstrates independence in managing personal routines, hygiene, gear and punctuality.",
+    ]
+  },
+  {
+    name: "Responsible Decision-Making",
+    color: "#6C3483",
+    caps: [
+      "Demonstrates responsible choices that prioritise safety and wellbeing.",
+      "Evaluates risks thoughtfully and balances courage with responsibility in the outdoors.",
+      "Anticipates the consequences of actions, making choices that benefit the whole group.",
+      "Demonstrates responsible stewardship, caring for equipment and natural environments.",
+    ]
+  },
+  {
+    name: "Relationship Skills",
+    color: "#784212",
+    caps: [
+      "Builds strong peer relationships, forming new friendships and including others.",
+      "Communicates effectively by listening actively and expressing ideas respectfully.",
+      "Collaborates well in groups, contributing constructively on expeditions and Valley days.",
+      "Shows leadership by encouraging group cohesion and helping others feel valued.",
+      "Acts as a positive role model, influencing the group through kindness and integrity.",
+    ]
+  },
+  {
+    name: "Social Awareness",
+    color: "#1A6B5A",
+    caps: [
+      "Demonstrates empathy by noticing when peers need support and offering care.",
+      "Recognises strengths in others and acknowledges contributions of peers during activities.",
+      "Demonstrates cultural awareness by engaging respectfully with diverse perspectives.",
+      "Shows gratitude during program experiences, acknowledging help or kindness from others.",
+    ]
+  }
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+let webhookUrl = localStorage.getItem('kinWebhook') || '';
+let currentStudent = null;
+let selectedCaps = [];
+let completedStudents = JSON.parse(localStorage.getItem('completedStudents') || '{}');
+// In-memory submissions for CSV (also persisted to localStorage)
+let submissions = JSON.parse(localStorage.getItem('kinSubmissions') || '[]');
+let schoolFilter = 'all';
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+window.onload = () => {
+  // Check for ?webhook= URL param so you can share a pre-configured link
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('webhook')) {
+    webhookUrl = params.get('webhook');
+    localStorage.setItem('kinWebhook', webhookUrl);
+  }
+  document.getElementById('webhook-url').value = webhookUrl;
+  if (webhookUrl) {
+    showScreen('screen-student');
+    renderStudentList();
+    updateCsvButton();
+  }
+};
+
+// ── SCREENS ───────────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function showSettings() { showScreen('screen-settings'); }
+
+function startApp() {
+  webhookUrl = document.getElementById('webhook-url').value.trim();
+  localStorage.setItem('kinWebhook', webhookUrl);
+  renderStudentList();
+  updateCsvButton();
+  showScreen('screen-student');
+}
+
+function goBack() {
+  showScreen('screen-student');
+}
+
+function nextStudent() {
+  showScreen('screen-student');
+  document.getElementById('search-input').value = '';
+  filterStudents();
+}
+
+// ── STUDENT LIST ──────────────────────────────────────────────────────────
+function renderStudentList() {
+  const query = (document.getElementById('search-input').value || '').toLowerCase();
+  const list = document.getElementById('student-list');
+
+  let filtered = STUDENTS.filter(s => {
+    const matchSchool = schoolFilter === 'all' || s.school === schoolFilter;
+    const fullName = `${s.first} ${s.surname}`.toLowerCase();
+    const matchSearch = !query || fullName.includes(query) || s.surname.toLowerCase().includes(query);
+    return matchSchool && matchSearch;
+  });
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="no-results">No students found</div>';
+    return;
+  }
+
+  // Group by first letter of surname
+  const grouped = {};
+  filtered.forEach(s => {
+    const letter = s.surname[0];
+    if (!grouped[letter]) grouped[letter] = [];
+    grouped[letter].push(s);
+  });
+
+  let html = '';
+  Object.keys(grouped).sort().forEach(letter => {
+    if (!query) html += `<div class="student-group-label">${letter}</div>`;
+    grouped[letter].forEach(s => {
+      const key = studentKey(s);
+      const done = completedStudents[key];
+      const initials = s.first[0] + s.surname[0];
+      const isChurchie = s.school === 'Churchie';
+      html += `
+        <div class="student-item" onclick="selectStudent('${key}')">
+          <div class="student-avatar ${isChurchie ? 'churchie' : ''}">${initials}</div>
+          <div class="student-name">${s.first} ${s.surname}</div>
+          ${done ? '<div class="done-badge">Done</div>' : `<div class="student-school-badge ${isChurchie ? 'churchie' : ''}">${s.school}</div>`}
+        </div>`;
+    });
+  });
+
+  list.innerHTML = html;
+}
+
+function filterStudents() { renderStudentList(); }
+
+function filterSchool(school, btn) {
+  schoolFilter = school;
+  document.querySelectorAll('.school-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderStudentList();
+}
+
+function studentKey(s) {
+  return `${s.surname}_${s.first}`.replace(/\s/g,'_').replace(/[^a-zA-Z0-9_()-]/g,'');
+}
+
+// ── CAPABILITY SCREEN ─────────────────────────────────────────────────────
+function selectStudent(key) {
+  currentStudent = STUDENTS.find(s => studentKey(s) === key);
+  selectedCaps = [];
+  renderCapabilities();
+  showScreen('screen-capabilities');
+}
+
+function renderCapabilities() {
+  const s = currentStudent;
+  document.getElementById('cap-student-name').textContent = `${s.first} ${s.surname}`;
+  document.getElementById('cap-school-tag').textContent = s.school;
+
+  let html = '';
+  COMPONENTS.forEach((comp, ci) => {
+    html += `<div class="component-section">
+      <div class="component-label">
+        <div class="component-dot" style="background:${comp.color}"></div>
+        ${comp.name}
+      </div>`;
+    comp.caps.forEach((cap, capi) => {
+      const id = `${ci}_${capi}`;
+      html += `<div class="cap-item" id="cap-${id}" onclick="toggleCap('${id}', \`${cap.replace(/`/g,"'")}\`)">
+        <div class="cap-check"></div>
+        <div class="cap-text">${cap}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  document.getElementById('cap-body').innerHTML = html;
+  updateCountUI();
+}
+
+function toggleCap(id, text) {
+  const el = document.getElementById(`cap-${id}`);
+  const idx = selectedCaps.findIndex(c => c.id === id);
+
+  if (idx > -1) {
+    // Deselect
+    selectedCaps.splice(idx, 1);
+    el.classList.remove('selected');
+  } else {
+    if (selectedCaps.length >= 5) {
+      showToast('Tap a selected capability to remove it first');
+      return;
+    }
+    selectedCaps.push({ id, text });
+    el.classList.add('selected');
+  }
+
+  updateCountUI();
+}
+
+function updateCountUI() {
+  const n = selectedCaps.length;
+  const pill = document.getElementById('count-pill');
+  pill.textContent = `${n}/5`;
+  pill.className = 'count-pill' + (n === 5 ? ' complete' : n > 5 ? ' maxed' : '');
+
+  document.getElementById('progress-fill').style.width = `${(n/5)*100}%`;
+
+  // Disable unselected items when 5 selected
+  document.querySelectorAll('.cap-item').forEach(el => {
+    if (!el.classList.contains('selected')) {
+      el.classList.toggle('disabled', n >= 5);
+    }
+  });
+
+  // Chips
+  const chipsEl = document.getElementById('selected-chips');
+  chipsEl.innerHTML = selectedCaps.map(c => {
+    // Short label: first few words
+    const short = c.text.split(' ').slice(0,4).join(' ') + '…';
+    return `<div class="chip">${short}</div>`;
+  }).join('');
+
+  // Submit bar
+  const bar = document.getElementById('submit-bar');
+  bar.classList.toggle('visible', n > 0);
+
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = n !== 5;
+  btn.textContent = n === 5 ? `Submit ${currentStudent.first}'s top 5` : `Submit — select ${5-n} more`;
+}
+
+// ── SUBMIT ────────────────────────────────────────────────────────────────
+async function submitCapabilities() {
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+
+  const payload = {
+    timestamp: new Date().toLocaleString("en-AU"),
+    student: `${currentStudent.first} ${currentStudent.surname}`,
+    school: currentStudent.school,
+    caps: selectedCaps.map(c => c.text)
+  };
+
+  // Send to Google Sheet via no-CORS GET request (Apps Script handles GET too)
+  if (webhookUrl) {
+    try {
+      const params = new URLSearchParams({
+        student: payload.student,
+        school: payload.school,
+        cap1: payload.caps[0] || '',
+        cap2: payload.caps[1] || '',
+        cap3: payload.caps[2] || '',
+        cap4: payload.caps[3] || '',
+        cap5: payload.caps[4] || '',
+        timestamp: payload.timestamp
+      });
+      // Use no-cors fetch with GET — works from any origin
+      await fetch(`${webhookUrl}?${params.toString()}`, { method: 'GET', mode: 'no-cors' });
+    } catch(e) {
+      // Silent fail — data still saved locally
+    }
+  }
+
+  // Always store locally too as backup
+  submissions.push(payload);
+  localStorage.setItem('kinSubmissions', JSON.stringify(submissions));
+
+  // Mark done
+  const key = studentKey(currentStudent);
+  completedStudents[key] = { caps: payload.caps, time: new Date().toISOString() };
+  localStorage.setItem('completedStudents', JSON.stringify(completedStudents));
+
+  // Show success
+  document.getElementById('success-name').textContent = `${currentStudent.first} ${currentStudent.surname}`;
+  document.getElementById('success-sub').textContent = `${currentStudent.school} · Top 5 capabilities recorded`;
+
+  const capsHtml = selectedCaps.map(c =>
+    `<div class="success-cap-item">${c.text}</div>`
+  ).join('');
+  document.getElementById('success-caps').innerHTML =
+    `<div class="success-caps-title">Selected capabilities</div>${capsHtml}`;
+
+  showScreen('screen-success');
+  updateCsvButton();
+  renderStudentList();
+}
+
+// ── CSV DOWNLOAD ──────────────────────────────────────────────────────────
+function updateCsvButton() {
+  const btn = document.getElementById('btn-csv');
+  if (submissions.length > 0) {
+    btn.style.display = 'inline-block';
+    btn.textContent = `⬇ Download CSV (${submissions.length})`;
+  } else {
+    btn.style.display = 'none';
+  }
+}
+
+function downloadCSV() {
+  const header = ['Timestamp','Student Name','School','Capability 1','Capability 2','Capability 3','Capability 4','Capability 5'];
+  const rows = submissions.map(s => [
+    s.timestamp,
+    s.student,
+    s.school,
+    s.caps[0] || '',
+    s.caps[1] || '',
+    s.caps[2] || '',
+    s.caps[3] || '',
+    s.caps[4] || ''
+  ]);
+
+  const csv = [header, ...rows].map(row =>
+    row.map(cell => `"${String(cell).replace(/"/g,'""')}"`).join(',')
+  ).join('\n');
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const date = new Date().toLocaleDateString('en-AU').replace(/\//g,'-');
+  a.download = `kin-conversations-${date}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast(`Downloaded ${submissions.length} records`);
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('visible');
+  setTimeout(() => t.classList.remove('visible'), 2500);
+}
+
+function toggleCollapsible(header) {
+  header.classList.toggle('open');
+  header.nextElementSibling.classList.toggle('open');
+}
+</script>
+</body>
+</html>
