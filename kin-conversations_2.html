@@ -798,11 +798,12 @@ window.onload = () => {
     localStorage.setItem('kinWebhook', webhookUrl);
   }
   document.getElementById('webhook-url').value = webhookUrl;
-  if (webhookUrl) {
-    showScreen('screen-student');
-    renderStudentList();
-    updateCsvButton();
-  }
+  // Hardcoded webhook — staff go straight to student list
+  webhookUrl = 'https://script.google.com/macros/s/AKfycbyYQbeASI86BpXAcwx1vJw-8PR0QPEyCpb2WNAvJSXZDrhn1G9xRgkKjdF2HW-JLFK-/exec';
+  localStorage.setItem('kinWebhook', webhookUrl);
+  showScreen('screen-student');
+  renderStudentList();
+  updateCsvButton();
 };
 
 // ── SCREENS ───────────────────────────────────────────────────────────────
